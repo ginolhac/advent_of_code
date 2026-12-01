@@ -1,0 +1,35 @@
+---
+format: html
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+```
+
+
+## Part 1
+
+```{r}
+items <- tibble(x = read_lines("input/01"))
+count(items, x, sort = TRUE) |> 
+    slice_head(n = 3) |> 
+    pull(x) |> 
+    as.integer() |> 
+    prod()
+```
+
+
+
+
+## Part 2
+
+```{r}
+items <- tibble(x = read_lines("input/01"))
+count(items, x, sort = TRUE) |> 
+    slice_tail(n = 3) |> 
+    pull(x) |> 
+    as.integer() |> 
+    prod()
+```
