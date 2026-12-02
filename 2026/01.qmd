@@ -20,9 +20,6 @@ count(items, x, sort = TRUE) |>
     prod()
 ```
 
-
-
-
 ## Part 2
 
 ```{r}

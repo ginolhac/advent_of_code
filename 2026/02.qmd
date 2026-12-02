@@ -1,0 +1,61 @@
+---
+format: html
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+```
+
+
+## Part 1
+
+six colors: red (r), orange (o), yellow (y), green (g), blue (b), and violet (v)
+distance     6        1
+```{r}
+waypoint <- rep("roygbv", 200000) |> paste(collapse = '') |> str_split_1('')
+#input <- "obbvb" |> str_split_1('')
+input <- read_lines("input/02") |> str_split_1('')
+
+counter <- 0L
+i_input <- 1L
+i_way <- 1L
+
+while (i_input <= length(input)) {
+  if (input[i_input] == waypoint[i_way] && i_way > 1L) {
+    if (i_input == length(input)) {
+      break
+    }
+    i_input <- i_input + 1L
+  }
+  i_way <- i_way + 1L
+  counter <- counter + 1L
+  #   message(paste(
+  #     i_input,
+  #     input[i_input],
+  #     '|',
+  #     i_way,
+  #     waypoint[i_way],
+  #     '|',
+  #     counter
+  #   ))
+}
+counter
+```
+
+
+3697 227 ms
+
+## Part 2
+
+We can deduce the result with the frequency of our input. We have 6 times `r` then the farthest is `v`, then `b`, then `g` but I have none, so next is `y` and finally `o`.
+We sum one move for reaching this letter + 6 times the rest for each letter - 1 the previous move.
+
+```{r}
+table(input)
+#    r      v    v-1        b    b-1        y    y-1        o    o-1
+(6 * 298) + 5 + (106 * 6) + 5 + (224 * 6) + 4 + (129 * 6) + 5 + (258 * 6)
+```
+
+6109 90ms
