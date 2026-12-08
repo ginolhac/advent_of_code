@@ -7,7 +7,6 @@
 
 ![](2025/d04_2025.gif)
 
-
 - Day07, "Laboratories"
 
 ![Static](2025/d07.png)
@@ -82,17 +81,16 @@ fish_ages <- scan("input/06", what = integer(), sep = ",")
 
 - Day15: ![](2021/d15_path.png)
 
-
 ### 2015
 
 - Day03:
-    + ![](2015/santa_trip.gif)
-    + ![](2015/santa_robot_trip.gif)
+  - ![](2015/santa_trip.gif)
+  - ![](2015/santa_robot_trip.gif)
 
-- Day14: 
-    + ![](2015/reindeer.png)
-    + ![](2015/reindeer.gif)
+- Day14:
+  - ![](2015/reindeer.png)
+  - ![](2015/reindeer.gif)
 
-- Day18: 
-    + ![](2015/anilight2.gif)
-    + ![](2015/anilight3.gif)
+- Day18:
+  - ![](2015/anilight2.gif)
+  - ![](2015/anilight3.gif)

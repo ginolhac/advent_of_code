@@ -1,0 +1,152 @@
+---
+format: html
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(adventdrob)
+  library(tidygraph)
+  library(ggraph)
+  library(fastmap)
+})
+```
+
+
+## Part 1
+
+```{r}
+input <- "#####
+#####
+#####
+#####
+#####" |>
+  I() |>
+  read_lines()
+input <- read_lines("input/03")
+tibble(x = input) |>
+  grid_tidy(var = x) |>
+  filter(value == '#') -> trees
+
+full_join(trees, trees, by = "value", relationship = "many-to-many") |>
+  select(-value) |>
+  # remove identity
+  filter_out(row.x == row.y, col.x == col.y) |>
+  # no diagonal
+  filter(row.x == row.y | col.x == col.y) |>
+  # distance between trees, sum as by construction either dx or dy is 0
+  mutate(dx = abs(row.x - row.y), dy = abs(col.x - col.y), d = dx + dy) |>
+  mutate(id1 = paste0(row.x, '|', col.x)) |>
+  select(id1, d) |>
+  nest(.by = d) -> nested_tree
+nested_tree
+
+```
+
+#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#
+
+```{r}
+quadrat_node <- function(pos, lg) {
+  pos_int <- str_split_1(pos, '\\|') |> as.integer()
+  down <- (pos_int + c(lg, 0L)) |> paste0(collapse = '|')
+  right <- (pos_int + c(0L, lg)) |> paste0(collapse = '|')
+  dr <- (pos_int + c(lg, lg)) |> paste0(collapse = '|')
+  c(down, right, dr)
+}
+
+is_square <- function(vec) {
+  map_int(vec, \(x) {
+    pos_int <- str_split_1(x, '\\|') |> as.integer()
+    filter(trees, row == pos_int[1], col == pos_int[2]) |>
+      nrow()
+  }) |>
+    sum() ==
+    3L
+}
+
+
+nested_tree |>
+  #slice_head(n = 1) |> unnest(data) -> tt
+  mutate(
+    res = map2(data, d, \(x, lg) {
+      x |>
+        mutate(
+          corners = map2(id1, lg, \(id, lg) {
+            quadrat_node(id, lg)
+          }),
+          is_square = map_lgl(corners, \(x) {
+            is_square(x)
+          })
+        ) |>
+        filter(is_square) |>
+        unnest_wider(corners, names_sep = '_') |>
+        distinct()
+    })
+  ) |>
+  unnest(res) -> squares_p1
+squares_p1
+```
+
+
+349 1m11
+
+```{r}
+bind_rows(
+  squares_p1 |>
+    select(a = id1, b = corners_1),
+  squares_p1 |>
+    select(a = corners_1, b = corners_2),
+  squares_p1 |>
+    select(a = corners_2, b = corners_3),
+  squares_p1 |>
+    select(a = corners_3, b = id1)
+) |> 
+  separate_wider_delim(cols = a, delim = '|', names = c("x", "y")) |> 
+  separate_wider_delim(cols = b, delim = '|', names = c("xend", "yend")) |> 
+  ggplot() +
+  geom_segment(aes(x = x, y = y, xend = xend, yend = )) +
+  theme_void()
+```
+
+
+
+## Part 2
+
+
+```{r}
+input <- "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#" |>
+  I() |>
+  read_lines()
+#input <- read_lines("input/03")
+tibble(x = input) |>
+  grid_tidy(var = x) |>
+  filter(value == '#') -> trees
+
+full_join(trees, trees, by = "value", relationship = "many-to-many") |>
+  select(-value) |>
+  # remove identity
+  filter_out(row.x == row.y, col.x == col.y) |>
+  # no diagonal
+  filter(row.x == row.y | col.x == col.y) |>
+  # distance between trees, sum as by construction either dx or dy is 0
+  mutate(dx = abs(row.x - row.y), dy = abs(col.x - col.y), d = dx + dy) |>
+  mutate(id1 = paste0(row.x, '|', col.x)) |>
+  select(id1, d) |>
+  nest(.by = d) -> nested_tree
+nested_tree
+
+```
