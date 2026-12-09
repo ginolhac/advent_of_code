@@ -1,0 +1,47 @@
+---
+format: html
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(tidygraph)
+  library(ggraph)
+})
+```
+
+
+## Part 1
+
+```{r}
+input <- "7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3" |>
+  I() |>
+  read_lines()
+input <- read_lines("input/06")
+tibble(x = input) |>
+  separate_wider_delim(x, delim = '-', names = c("start", "end")) |>
+  separate_rows(end) -> lights
+lights
+```
+
+
+
+```{r}
+as_tbl_graph(lights) |>
+  ggraph(layout = 'kk') +
+  #geom_edge_fan(aes(alpha = after_stat(index)), show.legend = FALSE) +
+  geom_node_point() +
+  geom_edge_link(alpha = 0.3) +
+  geom_node_text(aes(label = name), nudge_x = 0.4)
+```
+
+
+513 in the middle

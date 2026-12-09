@@ -8,9 +8,6 @@ format: html
 suppressPackageStartupMessages({
   library(tidyverse)
   library(adventdrob)
-  library(tidygraph)
-  library(ggraph)
-  library(fastmap)
 })
 ```
 
@@ -72,9 +69,7 @@ is_square <- function(vec) {
     3L
 }
 
-
 nested_tree |>
-  #slice_head(n = 1) |> unnest(data) -> tt
   mutate(
     res = map2(data, d, \(x, lg) {
       x |>
@@ -99,6 +94,8 @@ squares_p1
 349 1m11
 
 ```{r}
+
+
 bind_rows(
   squares_p1 |>
     select(a = id1, b = corners_1),
@@ -107,46 +104,13 @@ bind_rows(
   squares_p1 |>
     select(a = corners_2, b = corners_3),
   squares_p1 |>
-    select(a = corners_3, b = id1)
-) |> 
-  separate_wider_delim(cols = a, delim = '|', names = c("x", "y")) |> 
-  separate_wider_delim(cols = b, delim = '|', names = c("xend", "yend")) |> 
+    select(a = id1, b = corners_3)
+) |>
+  separate_wider_delim(cols = a, delim = '|', names = c("x", "y")) |>
+  separate_wider_delim(cols = b, delim = '|', names = c("xend", "yend")) |>
+  arrange(x, y, xend, yend) |> 
   ggplot() +
   geom_segment(aes(x = x, y = y, xend = xend, yend = )) +
   theme_void()
 ```
 
-
-
-## Part 2
-
-
-```{r}
-input <- "#..#..#
-.......
-.......
-#..#..#
-.......
-.......
-#..#..#" |>
-  I() |>
-  read_lines()
-#input <- read_lines("input/03")
-tibble(x = input) |>
-  grid_tidy(var = x) |>
-  filter(value == '#') -> trees
-
-full_join(trees, trees, by = "value", relationship = "many-to-many") |>
-  select(-value) |>
-  # remove identity
-  filter_out(row.x == row.y, col.x == col.y) |>
-  # no diagonal
-  filter(row.x == row.y | col.x == col.y) |>
-  # distance between trees, sum as by construction either dx or dy is 0
-  mutate(dx = abs(row.x - row.y), dy = abs(col.x - col.y), d = dx + dy) |>
-  mutate(id1 = paste0(row.x, '|', col.x)) |>
-  select(id1, d) |>
-  nest(.by = d) -> nested_tree
-nested_tree
-
-```
