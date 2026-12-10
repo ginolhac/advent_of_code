@@ -32,16 +32,57 @@ tibble(x = input) |>
 lights
 ```
 
-
-
 ```{r}
+#| fig-heigh: 12
+#| fig-width: 12
 as_tbl_graph(lights) |>
   ggraph(layout = 'kk') +
-  #geom_edge_fan(aes(alpha = after_stat(index)), show.legend = FALSE) +
-  geom_node_point() +
+  geom_node_point(size = 0.7) +
   geom_edge_link(alpha = 0.3) +
-  geom_node_text(aes(label = name), nudge_x = 0.4)
+  geom_node_text(aes(label = name), nudge_x = 0.3, nudge_y = 0.1)
 ```
 
 
 513 in the middle
+
+corners: 530, 950, 1648, 927
+
+
+## Part 2
+
+Testing 927 bottom left, 1648 bottom right, y is correct
+
+```{r}
+as_tbl_graph(lights) |>
+  convert(to_undirected) |>
+  mutate(
+    da = node_distance_to(name == "927"),
+    db = node_distance_to(name == "1648")
+  ) |>
+  mutate(x = (da - db) / 2 + 2, y = da - x + 2) |>
+  as_tibble() |>
+  mutate(x = x + 44) |> 
+  select(ID = name, x = y, y = x) -> graph_cartesian
+
+filter(graph_cartesian, ID %in% c("1", "2", "3", "2026")) |>
+  arrange(ID)
+
+
+
+
+graph_cartesian |>
+  ggplot(aes(x, y)) +
+  geom_point(size = 1) +
+  geom_text(aes(label = ID), nudge_x = .1, nudge_y = .1) +
+  geom_text(
+    data = \(x) filter(x, ID %in% c("1", "2", "3", "2026")),
+    aes(label = ID),
+    color = "red",
+    size = 8,
+    nudge_x = .1,
+    nudge_y = .1
+  ) +
+  theme_bw(14)
+```
+
+ 45,36. 128ms
