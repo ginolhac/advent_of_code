@@ -73,7 +73,7 @@ filter(graph_cartesian, ID %in% c("1", "2", "3", "2026")) |>
 graph_cartesian |>
   ggplot(aes(x, y)) +
   geom_point(size = 1) +
-  geom_text(aes(label = ID), nudge_x = .1, nudge_y = .1) +
+  geom_text(aes(label = ID), size = 1, nudge_x = .1, nudge_y = .1) +
   geom_text(
     data = \(x) filter(x, ID %in% c("1", "2", "3", "2026")),
     aes(label = ID),

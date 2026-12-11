@@ -1,0 +1,107 @@
+---
+format: html
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressPackageStartupMessages({
+  library(tidyverse)
+})
+```
+
+
+## Part 1
+
+```{r}
+input <- "A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B" |>
+  I() |>
+  read_lines()
+input <- read_lines("input/07")
+```
+
+
+```{r}
+coord <- tibble(ID = character(0), x = integer(0), y = integer(0))
+
+# What is known:
+for (l in str_subset(input, "at")) {
+  name <- str_extract(l, "^\\w+")
+  nb <- str_extract(l, "\\d+,\\d+$") |> str_split_1(',') |> as.integer()
+  coord <- add_row(coord, ID = name, x = nb[1], y = nb[2])
+}
+
+# What can be calculated:
+
+instruct <- str_subset(input, "at", negate = TRUE)
+
+parse_between <- function(l) {
+  name <- str_extract(l, "^\\w+")
+  left <- str_extract(l, "([A-Z]+) and [A-Z]+$", group = 1L)
+  right <- str_extract(l, "[A-Z]+ and ([A-Z]+)$", group = 1L)
+  list(ID = name, between = c(left, right))
+}
+parse_from <- function(l) {
+  name <- str_extract(l, "^\\w+")
+  from <- str_extract(l, "\\w+$")
+  nb <- str_extract(l, "[+-]\\d+,[+-]\\d+") |>
+    str_split_1(',') |>
+    as.integer()
+  list(ID = name, from = from, nb = nb)
+}
+
+counter <- 0
+while (any(str_detect(instruct, "SHOVEL"))) {
+  for (l in instruct) {
+    counter <- counter + 1
+    if (str_detect(l, "from")) {
+      res <- parse_from(l)
+      res_info <- nrow(filter(coord, ID == res$from)) > 0
+    } else {
+      res <- parse_between(l)
+      res_info <- nrow(filter(coord, ID %in% res$between)) == 2
+    }
+    if (!res_info) {
+      # we don't know this guy, skip
+      #message(paste("skip", l))
+      next
+    } else {
+      #message(paste("accept", l))
+      if (str_detect(l, "from")) {
+        coord <- add_row(
+          coord,
+          ID = res$ID,
+          x = res$nb[1] + filter(coord, ID == res$from)$x,
+          y = res$nb[2] + filter(coord, ID == res$from)$y
+        )
+      } else {
+        xa <- filter(coord, ID == res$between[1])$x
+        xb <- filter(coord, ID == res$between[2])$x
+        ya <- filter(coord, ID == res$between[1])$y
+        yb <- filter(coord, ID == res$between[2])$y
+        coord <- add_row(
+          coord,
+          ID = res$ID,
+          x = (xa + xb) / 2,
+          y = (ya + yb) / 2
+        )
+      }
+      instruct <- instruct[-which(instruct == l)]
+    }
+    stopifnot(length(unique(coord$ID)) == nrow(coord))
+    #message(paste("coord", nrow(coord), "rest", length(instruct)))
+  }
+}
+filter(coord, ID == "SHOVEL")
+counter
+```
+
+
+16372,16681 3.6s (counter: 5931)
