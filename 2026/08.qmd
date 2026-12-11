@@ -1,0 +1,46 @@
+---
+format: html
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressPackageStartupMessages({
+  library(tidyverse)
+})
+```
+
+
+## Part 1
+
+Seed: nvwdmbkh
+Password start: 1240
+Password length: 16
+
+test:
+Seed: abcde
+Password start: 60
+Password length: 8
+
+```{r}
+seed <- "nvwdmbkh"
+pstart <- 1240
+plg <- 16
+
+s <- str_split_1(seed, '')
+
+step <- 0
+while (length(s) < (pstart + plg)) {
+  step <- step + 1
+  sadd <- s[step:(step + step - 1)]
+  #message(paste("s", length(s), paste0(s, collapse = '')))
+  #message(paste("step", step, "add", paste0(sadd, collapse = '')))
+  s <- append(s, rev(sadd))
+}
+
+s[pstart:(pstart + plg - 1)] |> paste(collapse = '')
+```
+
+
+
+nhkbmvwmdwkbmdnh 147 ms

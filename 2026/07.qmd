@@ -105,3 +105,69 @@ counter
 
 
 16372,16681 3.6s (counter: 5931)
+
+
+## Part 2
+
+
+
+```{r}
+coord <- tibble(ID = character(0), x = integer(0), y = integer(0))
+
+# What is known:
+for (l in str_subset(input, "at")) {
+  name <- str_extract(l, "^\\w+")
+  nb <- str_extract(l, "\\d+,\\d+$") |> str_split_1(',') |> as.integer()
+  coord <- add_row(coord, ID = name, x = nb[1], y = nb[2])
+}
+
+# What can be calculated:
+
+instruct <- str_subset(input, "at", negate = TRUE)
+
+
+counter <- 0
+while (any(str_detect(instruct, "X"))) {
+  for (l in instruct) {
+    counter <- counter + 1
+    if (str_detect(l, "from")) {
+      res <- parse_from(l)
+      res_info <- nrow(filter(coord, ID == res$from)) > 0
+    } else {
+      res <- parse_between(l)
+      res_info <- nrow(filter(coord, ID %in% res$between)) == 2
+    }
+    if (!res_info) {
+      # we don't know this guy, skip
+      #message(paste("skip", l))
+      next
+    } else {
+      #message(paste("accept", l))
+      if (str_detect(l, "from")) {
+        coord <- add_row(
+          coord,
+          ID = res$ID,
+          x = res$nb[1] + filter(coord, ID == res$from)$x,
+          y = res$nb[2] + filter(coord, ID == res$from)$y
+        )
+      } else {
+        xa <- filter(coord, ID == res$between[1])$x
+        xb <- filter(coord, ID == res$between[2])$x
+        ya <- filter(coord, ID == res$between[1])$y
+        yb <- filter(coord, ID == res$between[2])$y
+        coord <- add_row(
+          coord,
+          ID = res$ID,
+          x = (xa + xb) / 2,
+          y = (ya + yb) / 2
+        )
+      }
+      instruct <- instruct[-which(instruct == l)]
+    }
+    stopifnot(length(unique(coord$ID)) == nrow(coord))
+    #message(paste("coord", nrow(coord), "rest", length(instruct)))
+  }
+}
+filter(coord, ID == "SHOVEL")
+counter
+```
