@@ -1,0 +1,70 @@
+---
+format: html
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(bit64)
+})
+options(scipen = 999)
+```
+
+## Part 1
+
+start: 2026
+
+test output expected 3545
+
+```{r}
+input <- "acc = acc + 48 if acc < 460
+acc = 1538 - acc
+acc = 2109 - acc if acc > 1055
+acc = acc + 513
+acc = acc + -8 if acc > 1554
+acc = 3937 - acc
+acc = 4773 - acc if acc > 2385
+acc = acc + 1 if acc > 2380
+acc = 4765 - acc if acc < 2382
+acc = acc + -1 if acc < 2384
+acc = 4769 - acc if acc < 2385
+acc = acc + -359" |>
+  I() |>
+  read_lines()
+input <- read_lines("input/11")
+```
+
+
+```{r}
+parse_input <- function(line, acc) {
+  if (str_detect(line, "[<>]")) {
+    compare <- str_extract(line, "acc [<>].+$")
+    #message(paste("comp", parse(text = compare)))
+    ev <- parse(text = paste0(compare)) |> eval()
+  } else {
+    # not test, we perform the sum
+    ev <- TRUE
+  }
+  # evaluate expression, if false
+  if (ev) {
+    line <- str_remove(line, "^acc = ")
+    line <- str_remove(line, "if.+$")
+    acc <- parse(text = line) |> eval()
+    #message(parse(text = line))
+  }
+  acc
+}
+
+acc <- 2026
+
+for (l in input) {
+  #message(paste(acc, l))
+  acc <- parse_input(l, acc)
+}
+acc
+```
+
+4531423443 too high
+146879098
